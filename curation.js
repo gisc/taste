@@ -1,0 +1,84 @@
+// How the bank is curated. Read this before adding, revising or retiring a question.
+//
+// Every question rests on one timeless principle and trains one disposition. Tools, standards and
+// AI practice change; principles and dispositions change slowly. A question is either
+// 'timeless' (the reasoning will hold for years) or 'current' (it depends on today's standards,
+// tools or research and must be re-checked). Current questions carry the month they were last
+// reviewed; `node tools/check.mjs` fails once one is more than six months old.
+// Nothing is deleted: retired questions move to archive.js with a date and a reason.
+
+export const principles = {
+    evidence: ['Trust evidence over claims', 'A summary, a confident tone or a green tick is not proof. Look at what actually happened.'],
+    reader: ['Design for the person on the other end', 'Users, readers and the engineer on call judge your work by what they can do with it.'],
+    emphasis: ['Make the important thing obvious', 'Hierarchy, contrast and ranking direct attention. When everything is loud, nothing is.'],
+    honesty: ['Show things as they are', 'Axes, gaps, uncertainty and money should never mislead, even by accident.'],
+    reversible: ['Prefer small, reversible steps', 'Steps you can undo let you learn safely. Save the irreversible ones for when you are sure.'],
+    'real-goal': ['Judge against the real goal, not the proxy', 'Green CI, activity counts and satisfaction scores stand in for the goal. Check the goal itself.'],
+    mechanism: ['Turn repeated fixes into mechanisms', 'If you keep correcting the same thing, build a check, a rubric or an API that prevents it.'],
+    detail: ['Details carry quality', 'Typos, misalignment and rounding errors tell people how much care went into the rest.'],
+    scope: ['Know what to leave out', 'The smallest change that solves the problem is easier to verify, explain and maintain.'],
+    trust: ['Protect what people trusted you with', 'Credentials and personal data stay inside the purpose they were shared for.'],
+};
+
+export const dispositions = {
+    attention: ['Look closely', 'Slow down enough to see what is actually there, not what you expect.'],
+    scepticism: ['Verify before you trust', 'Ask what would prove the claim wrong, then look for it.'],
+    care: ['Care about who is affected', 'Picture the tired, rushed or new person who meets your work.'],
+    conviction: ['Commit to a call and say why', 'A choice with a reason can be checked. A vague feeling cannot.'],
+    humility: ['Stay ready to revise', 'Confidence is not accuracy. Notice what would change your mind.'],
+    ownership: ['Own the outcome', 'Act as if you will be the one paged when it breaks.'],
+    breadth: ['Widen the sample', 'Look beyond the familiar case: other users, other domains, styles you dislike.'],
+};
+
+const src = {
+    wcagContrast: ['WCAG 2.2: Contrast (Minimum)', 'https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html'],
+    wcagColour: ['WCAG 2.2: Use of Color', 'https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html'],
+    appleHig: ['Apple HIG: Accessibility', 'https://developer.apple.com/design/human-interface-guidelines/accessibility'],
+    nngAesthetic: ['NN/g: The aesthetic-usability effect', 'https://www.nngroup.com/articles/aesthetic-usability-effect/'],
+    hamel: ['Hamel Husain: error analysis in AI evals', 'https://hamel.dev/blog/posts/evals-faq/why-is-error-analysis-so-important-in-llm-evals-and-how-is-it-performed.html'],
+    shankar: ['Shankar et al. (2024): Who validates the validators?', 'https://arxiv.org/abs/2404.12272'],
+    judge: ['Zheng et al. (2023): Judging LLM-as-a-judge', 'https://arxiv.org/abs/2306.05685'],
+    fde: ['First Round Review: hiring forward deployed engineers', 'https://review.firstround.com/so-you-want-to-hire-a-forward-deployed-engineer/'],
+    parallel: ['Martin Fowler: Parallel change', 'https://martinfowler.com/bliki/ParallelChange.html'],
+};
+
+// id: [principle, disposition, 'timeless' | 'current', reviewed (YYYY-MM), sources]
+const T = (p, d, ...s) => [p, d, 'timeless', '2026-12', s];
+const N = (p, d, ...s) => [p, d, 'current', '2026-12', s];
+export const curation = {
+    // Starter
+    separate: T('detail', 'attention'), refund: T('reader', 'care'), 'comment-author': N('evidence', 'humility'),
+    'repeating-fix': T('mechanism', 'ownership'), 'one-button': T('evidence', 'scepticism'), 'specific-request': T('reader', 'conviction'),
+    'first-run': N('evidence', 'humility'), 'bad-loop': T('reversible', 'humility'),
+    // Writing and detail
+    receive: T('detail', 'attention'), definitely: T('detail', 'attention'), necessary: T('detail', 'attention'), calendar: T('detail', 'attention'),
+    accommodate: T('detail', 'attention'), occasion: T('detail', 'attention'), privilege: T('detail', 'attention'), maintenance: T('detail', 'attention'),
+    tomorrow: T('detail', 'attention'), rhythm: T('detail', 'attention'), beginning: T('detail', 'attention'), parallel: T('detail', 'attention'),
+    queue: T('reader', 'care'), phone: T('reader', 'care'), round: T('reader', 'care'), time: T('reader', 'care'),
+    // Frontend and product
+    contrast: N('reader', 'care', src.wcagContrast), 'one-primary': T('emphasis', 'attention'), align: T('detail', 'attention'),
+    'error-message': T('reader', 'care'), 'touch-target': N('reader', 'care', src.appleHig), headline: T('reader', 'conviction'),
+    'empty-state': T('reader', 'care'), destructive: T('reversible', 'care'), loading: T('reader', 'humility'),
+    'pretty-worse': T('real-goal', 'scepticism', src.nngAesthetic), 'cut-settings': T('scope', 'conviction'), 'hidden-tradeoff': T('real-goal', 'humility'),
+    // Engineering
+    'log-line': T('reader', 'care'), 'boolean-trap': T('reader', 'attention'), p99: T('honesty', 'scepticism'), rollout: T('reversible', 'ownership'),
+    flaky: T('mechanism', 'ownership'), 'n-plus-one': T('evidence', 'attention'), 'expand-contract': T('reversible', 'ownership', src.parallel),
+    // AI agents and evals
+    'empty-test-run': N('evidence', 'scepticism'), citation: N('evidence', 'scepticism'), 'deleted-test': N('real-goal', 'scepticism'),
+    'small-gap': T('honesty', 'humility'), 'happy-path': N('real-goal', 'breadth'), 'position-bias': N('evidence', 'scepticism', src.judge),
+    'scope-creep': N('scope', 'ownership'), rubric: N('mechanism', 'conviction', src.shankar), approval: N('reversible', 'ownership'),
+    'error-analysis': N('evidence', 'breadth', src.hamel, src.shankar), 'first-failure': N('evidence', 'attention', src.hamel),
+    // Forward deployed
+    'observe-first': T('real-goal', 'breadth', src.fde), 'leaked-secret': T('trust', 'ownership'), 'outcome-metric': T('real-goal', 'conviction'),
+    'field-report': T('evidence', 'care'), 'demo-data': T('trust', 'care'), 'second-request': T('scope', 'breadth', src.fde),
+    // Applied domains
+    'colour-only': T('reader', 'care', src.wcagColour), 'float-money': T('detail', 'attention'), 'axis-zero': T('honesty', 'scepticism'),
+    'alarm-fatigue': T('emphasis', 'care'), 'sensor-gap': T('honesty', 'attention'), 'eta-range': T('honesty', 'care'),
+    'pie-rank': T('emphasis', 'attention'), tutor: N('real-goal', 'humility'),
+};
+
+// Newest first. Say what changed and why, so returning learners know what is new.
+export const changes = [
+    ['2026-12-19', 'Tagged every question with a principle and a disposition, marked which ones depend on current practice, and started the archive. Retired the “humans or agents” comment question because its Yes/No choices did not answer an either/or question; it is replaced by a clearer version.'],
+    ['2026-12-19', 'Added drawn questions on frontend and product, AI agents and evals, engineering, forward deployed work and applied domains, with topics and levels.'],
+];
