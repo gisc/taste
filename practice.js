@@ -89,7 +89,10 @@ function render(focus=false){
   controls.forEach((c,k)=>{c.disabled=true;c.setAttribute('aria-pressed',String(k===i));c.classList.add('taste-done');if(k===i)c.classList.add('taste-picked');});
   if(!judgment){controls[d.correct].classList.add('taste-right');if(i!==d.correct)controls[i].classList.add('taste-wrong');}
   const feedback=el('div',`taste-feedback ${judgment?'taste-fb-judge':i===d.correct?'taste-fb-right':'taste-fb-wrong'}`);feedback.tabIndex=-1;feedback.setAttribute('role','status');
-  feedback.append(el('h3',null,judgment?`You picked ${d.choices[i].label}. Something to weigh`:i===d.correct?'That’s right':`Not quite: the answer is ${d.choices[d.correct].label}`),el('p',null,d.choices[i].feedback));
+  const call=!!d.shifts, right=d.choices[d.correct];
+  feedback.append(el('h3',null,judgment?`You picked ${d.choices[i].label}. Something to weigh`:i===d.correct?(call?'That’s the strongest call':'That’s right'):(call?`A stronger call: ${right.label}`:`Not quite: the answer is ${right.label}`)),el('p',null,d.choices[i].feedback));
+  if(!judgment&&i!==d.correct){const p=el('p');p.append(el('strong',null,`Why ${right.label} is stronger: `),document.createTextNode(right.feedback.replace(/^Strongest\.\s*/,'')));feedback.append(p);}
+  if(d.shifts){const p=el('p');p.append(el('strong',null,'What would change the call: '),document.createTextNode(d.shifts));feedback.append(p);}
   const why=el('p');why.append(el('strong',null,'What to look for: '),document.createTextNode(d.takeaway));feedback.append(why);
   const month=new Date(`${d.reviewed}-01T00:00:00`).toLocaleDateString('en-GB',{month:'short',year:'numeric'});
   const meta=el('p','taste-meta taste-meta-top'), link=el('a',null,principles[d.principle][0]);link.href=`./why.html#${d.principle}`;

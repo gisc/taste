@@ -64,8 +64,9 @@ const product = [
         scenes: [art('A · Spinner', 'A blank results area with a spinner in the centre.', 140, panel(40, 52, 280, 80), C(180, 92, 15, { fill: 'none', stroke: 'ink4', sw: 4 }), P('M180 77a15 15 0 0 1 15 15', { fill: 'none', stroke: 'accent', sw: 4 })),
             art('B · Skeleton', 'Grey placeholder bars shaped like the results that will appear.', 140, panel(40, 52, 280, 80), [0, 1, 2].map(i => [R(56, 64 + i * 22, 28, 14, { r: 3, fill: 'raised' }), R(94, 64 + i * 22, 170 - i * 30, 14, { r: 3, fill: 'raised' })]))],
         q: 'Results usually take about two seconds. Which loading state would you ship?',
-        choices: [pick('A', 'A spinner is simple and honest. It fits when you can’t predict the layout, but the page may jump when results arrive.'), pick('B', 'A skeleton previews the layout and reduces the jump when content lands. It misleads if the real layout often differs.'), pick('Depends', 'Name the deciding conditions: how long the wait usually is, whether the layout is predictable, and whether a flash of loading UI on fast responses would look worse than nothing.')],
+        choices: [pick('Spinner', 'A spinner fits when you cannot predict the layout. Here you can, so the page jumps when results land after two seconds.'), pick('Skeleton', 'Strongest. The wait is long enough to notice and the layout is known, so a skeleton previews what is coming and stops the page jumping.'), pick('Nothing until loaded', 'Showing nothing works for very fast responses. At two seconds a blank area looks broken.')], correct: 1,
         why: 'What would change your answer?',
+        shifts: 'If the layout varies a lot, use a spinner. If most loads finish in under half a second, show nothing at first and only bring in a loading state after a short delay.',
         takeaway: 'Match the loading state to the wait and to what you know about the result. For very short waits, showing nothing for a moment can feel faster.' },
     { id: 'pretty-worse', domain: 'product', level: 2, skill: 'Look past the polish',
         scenes: [art('A · Polished', 'A striking booking screen with a large dark photo banner, a headline, and the next step shown only as a small faint link. Below: rated 4.6 out of 5 for looks, 61% finished the booking.', 170,
@@ -93,8 +94,9 @@ const product = [
             panel(22, 54, 150, 66), T(36, 78, 'Satisfaction', { size: 13, fill: 'ink2' }), T(36, 104, '3.9 → 4.4', { size: 19, weight: 700, fill: 'good' }),
             panel(188, 54, 150, 66), T(202, 78, 'Median task time', { size: 13, fill: 'ink2' }), T(202, 104, '48 s → 71 s', { size: 19, weight: 700, fill: 'bad' }))],
         q: 'People like the redesign more, but tasks take longer. Ship it?',
-        choices: [pick('Ship it', 'Satisfaction matters, and a new layout often slows people down at first. Plan to check that task time recovers.'), pick('Not yet', 'If the dashboard is a daily work tool, 23 extra seconds per task adds up. Find out what slows people down first.'), pick('Depends', 'Name the deciding facts: whether time is the real goal for these users, and whether the slowdown fades as people learn the layout.')],
+        choices: [pick('Ship to everyone', 'Satisfaction matters, but you would be betting every user’s time that the slowdown fades, with no way to tell.'), pick('Roll it back', 'This throws away a design people prefer before you know why tasks are slower. The slowdown might be fixable or temporary.'), pick('Test on a random slice, against a control', 'Strongest. Give the new design to a randomly chosen slice of users and keep everyone else on the old one as a control, for about two weeks. Random assignment makes the two groups alike, so any gap in task time comes from the design. A volunteer or opt-in group would be biased, since keen users learn new layouts faster. Two weeks lets the learning slowdown fade, so you measure the design rather than its newness.')], correct: 2,
         why: 'What would you need to see to decide?',
+        shifts: 'If task time in the test group stays higher than the control after two weeks, and speed is what these users need, roll back the parts that slow them down.',
         takeaway: 'When two measures disagree, ask which one is the real goal and which is a proxy. Then look for the reason they split.' },
 ];
 
@@ -124,8 +126,9 @@ const eng = [
     { id: 'flaky', domain: 'eng', level: 2, skill: 'Make the call',
         scenes: [art('Last 20 CI runs', 'Twenty squares in a row: nineteen green passes and one red failure.', 112, Array.from({ length: 20 }, (_, i) => R(24 + i * 15.8, 64, 12, 26, { r: 2, fill: i === 13 ? 'bad' : 'good' })))],
         q: 'A test fails about 1 run in 20, seemingly at random. What would you do this week?',
-        choices: [pick('Auto-retry', 'Retries unblock everyone quickly. They also hide whether the failure is a test bug or a real race that customers will hit.'), pick('Quarantine', 'Quarantining keeps CI trustworthy. It only works if someone owns the test and a date to restore it.'), pick('Fix now', 'Fixing it now is best if the cause might be real. It can be costly if the team has bigger fires.')],
+        choices: [pick('Auto-retry and move on', 'Retries turn CI green but hide the failure. If it is a real race, customers will hit it and you will have trained everyone to ignore it.'), pick('Quarantine it and give it an owner and a date', 'Strongest. CI stays trustworthy, the test keeps running outside the main gate, and a named person finds out whether it is a test bug or a real race.'), pick('Drop everything to fix it', 'Thorough, but 1 run in 20 on an unknown cause rarely justifies stopping all other work.')], correct: 1,
         why: 'What fact would change your choice?',
+        shifts: 'If the failing test covers payments, data writes or anything where a race would hurt customers, investigate it now.',
         takeaway: 'A flaky test is either a test bug or a real race. Whatever you choose, give it an owner and a date.' },
     { id: 'n-plus-one', domain: 'eng', level: 3, skill: 'Read the trace',
         scenes: [art('Trace of one page load (1.4 s)', 'A request timeline. One query loads orders, then a staircase of fifty small identical customer queries run one after another and take most of the time.', 172,
@@ -245,8 +248,9 @@ const fde = [
     { id: 'second-request', domain: 'fde', level: 3, skill: 'Make the call',
         scenes: [art('Two customers, same ask', 'Two customer boxes, both asking for the same custom field mapping that you hand-built for the first.', 124, panel(22, 60, 140, 44), T(92, 87, 'Customer 1 ✓ built', { anchor: 'middle', size: 14 }), panel(198, 60, 140, 44), T(268, 87, 'Customer 2: same?', { anchor: 'middle', size: 14 }), P('M166 82h28', { stroke: 'ink2', sw: 1.6 }))],
         q: 'A second customer asks for the same custom mapping you hand-built for the first. What do you do?',
-        choices: [pick('Build it again', 'Fastest for this customer, but you now maintain two copies, and the product learns nothing.'), pick('Build into product', 'Saves future work if the need is general. Two examples may not reveal what should vary.'), pick('Write it up first', 'Document both cases and share them with the product team, then decide. It costs a little time now.')],
+        choices: [pick('Build it again', 'Fastest for this customer, but you now maintain two copies and the product learns nothing.'), pick('Build it into the product now', 'Tempting, but two examples rarely show what should be configurable. You risk building the wrong general version.'), pick('Write up both cases for the product team, then decide', 'Strongest. Two customers asking is a signal. Writing up both cases shows what is shared and what differs, so the product team can decide with evidence.')], correct: 2,
         why: 'What would make you build it into the product?',
+        shifts: 'If several more customers are already asking, or the two cases are identical, build it into the product now.',
         takeaway: 'Field work is how the product learns. Notice when a one-off is becoming a pattern, and say so with examples.' },
 ];
 
@@ -297,8 +301,9 @@ const applied = [
         scenes: [art('A · Answer', 'A student asks: 3x + 5 = 20. What is x? The AI tutor replies: x = 5.', 150, bubble(22, 54, 220, ['3x + 5 = 20. What’s x?']), bubble(150, 100, 188, ['Tutor: x = 5.'], { fill: 'hairline', stroke: 'hairline' })),
             art('B · Hint', 'The same question. The AI tutor replies: What could you do to both sides to get 3x alone?', 150, bubble(22, 54, 220, ['3x + 5 = 20. What’s x?']), bubble(102, 96, 236, ['Tutor: What could you do', 'to both sides to get 3x alone?'], { fill: 'hairline', stroke: 'hairline', size: 14 }))],
         q: 'A student asks an AI tutor for help. Which reply would you ship?',
-        choices: [pick('A', 'Fast and correct. Useful for checking finished work, but the student may skip the thinking the exercise was for.'), pick('B', 'A hint keeps the student doing the work. It can frustrate someone who is stuck or just checking an answer.'), pick('Depends', 'Name what it depends on: whether the student is practising or checking, how many tries they have made, and what the teacher wants.')],
+        choices: [pick('Give the answer', 'Fast and correct, but the student skips the thinking the exercise was for.'), pick('Give a hint', 'Strongest. The student is practising, so a hint about the next step keeps them doing the work and learning the method.'), pick('Refuse to help', 'Holding back entirely leaves a stuck student stuck, and they will find the answer elsewhere.')], correct: 1,
         why: 'What would you want to know about the student first?',
+        shifts: 'If the student is still stuck after a hint or two, or is checking finished homework, show the answer with the steps.',
         takeaway: 'In learning tools, the right answer can be the wrong help. Design for what the learner should be able to do next time.' },
 ];
 
