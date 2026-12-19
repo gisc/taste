@@ -1,30 +1,62 @@
-import {bank,getDrill} from './drills.js';
+import {bank,getDrill,domains,inDomain} from './drills.js';
 const root=document.querySelector('#taste-practice'), storage=document.querySelector('#taste-storage');
-const key='taste-progress-v1', initial={turn:0,cursor:0,retry:[],review:null};
-const known=id=>bank.some(q=>q.id===id);
-let state={...initial}, canSave=true;
+const key='taste-progress-v2', oldKey='taste-progress-v1';
+const known=id=>bank.some(q=>q.id===id), topics=new Map(domains);
+const fresh=()=>({turn:0,domain:'all',cursors:{all:0},retry:[],review:null});
+const count=n=>Number.isSafeInteger(n)&&n>=0;
+let state=fresh(), canSave=true;
 try {
- const raw=localStorage.getItem(key);
- if(raw){ const s=JSON.parse(raw); if(Number.isSafeInteger(s.turn)&&s.turn>=0&&Number.isSafeInteger(s.cursor)&&s.cursor>=0&&s.cursor<=s.turn&&Array.isArray(s.retry)&&s.retry.every(r=>r&&known(r.id)&&Number.isSafeInteger(r.at))&&(s.review===null||known(s.review))) state=s; }
+ const raw=localStorage.getItem(key), old=raw?null:localStorage.getItem(oldKey);
+ if(raw){ const s=JSON.parse(raw); if(count(s.turn)&&topics.has(s.domain)&&s.cursors&&typeof s.cursors==='object'&&Object.entries(s.cursors).every(([k,v])=>topics.has(k)&&count(v))&&Array.isArray(s.retry)&&s.retry.every(r=>r&&known(r.id)&&Number.isSafeInteger(r.at))&&(s.review===null||known(s.review))) state=s; }
+ else if(old){ const s=JSON.parse(old); if(count(s.turn)&&count(s.cursor)&&Array.isArray(s.retry)&&s.retry.every(r=>r&&known(r.id)&&Number.isSafeInteger(r.at))) state={...fresh(),turn:s.turn,cursors:{all:s.cursor},retry:s.retry}; }
 } catch {canSave=false;}
+const save=()=>{try{localStorage.setItem(key,JSON.stringify(state));canSave=true;}catch{canSave=false;}};
 const el=(tag,cls,text)=>{ const n=document.createElement(tag); if(cls)n.className=cls; if(text!==undefined)n.textContent=text;return n;};
 const svg=(tag,attrs,text)=>{const n=document.createElementNS('http://www.w3.org/2000/svg',tag); for(const [k,v] of Object.entries(attrs)) n.setAttribute(k,v); if(text!==undefined)n.textContent=text; return n;};
+const TONES={ink:'var(--ds-ink)',ink2:'var(--ds-ink-2)',ink4:'var(--ds-ink-4)',page:'var(--ds-page)',raised:'var(--ds-raised)',hairline:'var(--ds-hairline)',accent:'#23493e',good:'#2d6a4f',bad:'#b3261e',warn:'#8a4f00',goodBg:'#dcebe2',badBg:'#f6dcd8',warnBg:'#f5e3c2'};
+const tone=c=>TONES[c]??c, MONO='ui-monospace,SFMono-Regular,Consolas,monospace';
+function shape(s){
+ let n;
+ if(s.t==='rect') n=svg('rect',{x:s.x,y:s.y,width:s.w,height:s.h,rx:s.r??0});
+ else if(s.t==='text'){ n=svg('text',{x:s.x,y:s.y,'text-anchor':s.anchor??'start'},s.s); n.style.font=`${s.weight??500} ${s.size??15}px ${s.mono?MONO:'system-ui,sans-serif'}`; }
+ else if(s.t==='line') n=svg('line',{x1:s.x1,y1:s.y1,x2:s.x2,y2:s.y2});
+ else if(s.t==='circle') n=svg('circle',{cx:s.cx,cy:s.cy,r:s.r});
+ else if(s.t==='path') n=svg('path',{d:s.d});
+ else return null;
+ const fill=s.fill??(s.t==='text'?'ink':s.t==='rect'||s.t==='circle'?'page':'none'), stroke=s.stroke??(s.t==='line'?'ink4':undefined);
+ n.style.fill=tone(fill); if(stroke){n.style.stroke=tone(stroke);n.style.strokeWidth=s.sw??1.5;} if(s.dash)n.style.strokeDasharray=s.dash;
+ return n;
+}
+function picker(){
+ const wrap=el('div','taste-topic'), label=el('label',null,'Topic '), select=el('select');
+ for(const [k,v] of domains){const o=el('option',null,v);o.value=k;o.selected=k===state.domain;select.append(o);}
+ select.addEventListener('change',()=>{
+  // A pending revisit goes back in the queue, and the fresh question it was holding back counts as seen.
+  const cursors={...state.cursors}, retry=[...state.retry];
+  if(state.review){cursors[state.domain]=(cursors[state.domain]??0)+1;retry.push({at:state.turn,id:state.review});}
+  cursors[select.value]??=0; state={...state,domain:select.value,cursors,retry,review:null};save();render(true);
+ });
+ label.append(select);wrap.append(label);return wrap;
+}
 function render(focus=false){
- const d=bank.find(q=>q.id===state.review)??getDrill(state.cursor);
+ const d=bank.find(q=>q.id===state.review)??getDrill(state.cursors[state.domain]??0,state.domain);
  const visual=el('section','taste-visual'), visualLabel=`Question ${state.turn+1}${state.review?' · Revisit':''}`;
  visual.tabIndex=-1; visual.setAttribute('aria-label',`${visualLabel}: ${d.skill}. Scenarios.`);
- const kicker=el('div','taste-kicker');kicker.append(el('span',null,visualLabel),el('span',null,d.skill));
+ const kicker=el('div','taste-kicker');kicker.append(el('span',null,visualLabel),el('span',null,topics.get(d.domain)),el('span',null,d.skill),el('span',null,`Level ${d.level}`));
  const scenes=el('div',`taste-scenes${d.scenes.length>1?' taste-multi':''}`);
  for(const s of d.scenes){
   const f=el('figure','taste-scene');
-  const img=svg('svg',{class:`taste-art${s.code?' taste-art-code':''}`,viewBox:'0 0 360 134',role:'img','aria-label':`${s.title}. ${s.lines.join(' ')}`});
-  img.append(svg('rect',{class:'taste-art-bg',width:360,height:134,rx:13}),svg('text',{class:'taste-art-label',x:19,y:27,'aria-hidden':'true'},s.title),svg('path',{class:'taste-art-rule',d:'M19 41h322'}));
-  s.lines.forEach((l,i)=>img.append(svg('text',{class:'taste-art-line',x:19,y:69+i*23,'aria-hidden':'true'},l)));f.append(img);scenes.append(f);
+  const h=s.art?s.h:134, img=svg('svg',{class:`taste-art${s.code?' taste-art-code':''}`,viewBox:`0 0 360 ${h}`,role:'img','aria-label':`${s.title}. ${s.art?s.alt:s.lines.join(' ')}`});
+  img.append(svg('rect',{class:'taste-art-bg',width:360,height:h,rx:13}),svg('text',{class:'taste-art-label',x:19,y:27,'aria-hidden':'true'},s.title),svg('path',{class:'taste-art-rule',d:'M19 41h322'}));
+  const body=svg('g',{'aria-hidden':'true'});
+  if(s.art) for(const a of s.art){const n=shape(a); if(n)body.append(n);}
+  else s.lines.forEach((l,i)=>body.append(svg('text',{class:'taste-art-line',x:19,y:69+i*23},l)));
+  img.append(body);f.append(img);scenes.append(f);
  }
  visual.append(kicker,scenes);
  const question=el('section','taste-question'); question.setAttribute('aria-labelledby','taste-question');
  const title=el('h2',null,d.q);title.id='taste-question';
- const options=el('fieldset','taste-options'); options.setAttribute('aria-labelledby','taste-question'); options.dataset.count=d.choices.length;
+ const options=el('fieldset','taste-options'); options.setAttribute('aria-labelledby','taste-question'); options.dataset.count=d.choices.length; if(d.choices.some(c=>c.label.length>9))options.dataset.long='';
  options.append(el('legend','taste-sr','Choose one answer'));
  let chosen=null;const judgment=d.correct===undefined;
  const check=el('button',null,judgment?'See feedback':'Check answer');check.type='button';check.disabled=true;
@@ -44,15 +76,15 @@ function render(focus=false){
   if(note){const p=el('p');p.append(el('strong',null,'Your reason: '),document.createTextNode(note));feedback.append(p);}
   const next=el('button',null,'Next question'); next.type='button';
   next.addEventListener('click',()=>{
-    const turn=state.turn+1, due=state.retry.find(r=>r.at<=turn&&r.id!==d.id), retry=state.retry.filter(r=>r!==due);
+    const turn=state.turn+1, due=state.retry.find(r=>r.at<=turn&&r.id!==d.id&&inDomain(r.id,state.domain)), retry=state.retry.filter(r=>r!==due);
     if(!judgment&&chosen!==d.correct&&!retry.some(r=>r.id===d.id))retry.push({at:turn+4,id:d.id});
-    state={turn,cursor:state.cursor+(due?0:1),retry,review:due?.id??null};
-    try{localStorage.setItem(key,JSON.stringify(state));canSave=true;}catch{canSave=false;}
+        state={...state,turn,cursors:{...state.cursors,[state.domain]:(state.cursors[state.domain]??0)+(due?0:1)},retry,review:due?.id??null};
+    save();
     render(true);
   });
   question.insertBefore(feedback,actions);actions.replaceChildren(next);feedback.focus();
  });
- root.replaceChildren(visual,question);
+ root.replaceChildren(picker(),visual,question);
  storage.textContent=canSave?'Progress stays on this browser.':'This browser isn’t saving progress. You can still practise on this page.';
  if(focus)visual.focus();
 }
