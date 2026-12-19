@@ -63,12 +63,14 @@ a:hover{text-decoration-thickness:2px;}
 .taste-art-code .taste-art-line{font:500 17px ui-monospace,SFMono-Regular,Consolas,monospace;}
 
 /* Question and choices */
-.taste-question{margin:28px 0 30px;max-width:660px;}
-.taste-question h2{margin:0 0 16px;font:500 clamp(23px,3.2vw,30px)/1.22 var(--serif);letter-spacing:-.01em;text-wrap:balance;}
+.taste-visual h2{margin-bottom:18px;}
+.taste-question{margin:0 0 30px;}
+.taste-question>.taste-options,.taste-question>.taste-after,.taste-question>.taste-actions,.taste-question>.taste-hint{max-width:660px;}
+.taste-visual h2{margin:0 0 16px;font:500 clamp(23px,3.2vw,30px)/1.22 var(--serif);letter-spacing:-.01em;text-wrap:balance;}
 .taste-options{padding:0;margin:0;border:0;display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));max-width:560px;min-inline-size:0;}
 .taste-options[data-long]{grid-template-columns:repeat(auto-fit,minmax(190px,1fr));}
 .taste-choice{position:relative;display:flex;gap:10px;align-items:center;min-height:50px;padding:4px 14px;border:1px solid var(--ds-hairline);border-radius:10px;background:var(--ds-paper);font-weight:600;cursor:pointer;transition:border-color .15s,box-shadow .15s,transform .15s,background .15s;}
-.taste-choice:hover{border-color:var(--ds-ink-4);transform:translateY(-1px);box-shadow:var(--shadow);}
+.taste-choice:hover:not(:disabled){border-color:var(--ds-ink-4);transform:translateY(-1px);box-shadow:var(--shadow);}
 .taste-choice.taste-picked{border-color:var(--ds-accent);background:var(--ds-accent-soft);box-shadow:inset 0 0 0 1px var(--ds-accent);}
 .taste-choice:focus-within{outline:2px solid var(--ds-accent);outline-offset:2px;}
 .taste-choice input{margin:0;width:16px;height:16px;accent-color:var(--ds-accent);flex:none;}
@@ -123,3 +125,25 @@ a:hover{text-decoration-thickness:2px;}
 .taste-entry p{margin:4px 0 8px;}
 .taste-meta{color:var(--ds-ink-3);font-size:14px;}
 @media(max-width:480px){.taste-choice.taste-right::after{content:"✓";}.taste-choice.taste-wrong::after{content:"✕";}.taste-choice.taste-right::after,.taste-choice.taste-wrong::after{padding:1px 7px;}}
+
+/* Answer by tapping: scenario cards and option buttons */
+.taste-scene-pick{display:block;position:relative;width:100%;padding:0;font:inherit;color:inherit;text-align:start;cursor:pointer;transition:border-color .15s,box-shadow .15s,transform .15s;}
+.taste-scene-pick:hover:not(:disabled){border-color:var(--ds-ink-4);transform:translateY(-2px);box-shadow:0 1px 0 rgba(60,40,20,.04),0 12px 24px -12px rgba(60,40,20,.28);}
+.taste-scene-pick:focus-visible{outline:3px solid var(--ds-accent);outline-offset:3px;}
+.taste-scene-pick:disabled{cursor:default;}
+.taste-scene-pick.taste-done:not(.taste-picked):not(.taste-right){opacity:.55;}
+.taste-scene-pick.taste-picked{border-color:var(--ds-judge);box-shadow:0 0 0 3px var(--ds-judge);}
+.taste-scene-pick.taste-right{border-color:var(--ds-good);box-shadow:0 0 0 3px var(--ds-good);opacity:1;}
+.taste-scene-pick.taste-wrong{border-color:var(--ds-bad);box-shadow:0 0 0 3px var(--ds-bad);}
+.taste-scene-pick.taste-right::after,.taste-scene-pick.taste-wrong::after{position:absolute;top:10px;right:10px;padding:3px 10px;border-radius:999px;font:700 12px var(--sans);color:#fff;}
+.taste-scene-pick.taste-right::after{content:"✓ Right";background:var(--ds-good);}
+.taste-scene-pick.taste-wrong::after{content:"✕ Your pick";background:var(--ds-bad);}
+.taste-scene-pick.taste-picked:not(.taste-right):not(.taste-wrong)::after{content:"Your pick";position:absolute;top:10px;right:10px;padding:3px 10px;border-radius:999px;font:700 12px var(--sans);color:#fff;background:var(--ds-judge);}
+button.taste-choice{width:100%;font:600 16px var(--sans);color:var(--ds-ink);text-align:start;}
+button.taste-choice:focus-visible{outline:2px solid var(--ds-accent);outline-offset:2px;}
+.taste-choice.taste-done{cursor:default;transform:none;box-shadow:none;}
+.taste-choice.taste-done:not(.taste-picked):not(.taste-right){opacity:.6;}
+.taste-choice.taste-picked:not(.taste-right):not(.taste-wrong){background:var(--ds-judge-soft);border-color:var(--ds-judge);box-shadow:inset 0 0 0 2px var(--ds-judge);}
+.taste-question>.taste-options{margin-top:14px;}
+.taste-hint{margin:12px 0 0;color:var(--ds-ink-3);font-size:14px;}
+.taste-reason{margin:0 0 18px;max-width:560px;}

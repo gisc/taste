@@ -79,6 +79,7 @@ export const curation = {
 
 // Newest first. Say what changed and why, so returning learners know what is new.
 export const changes = [
+    ['2026-12-19', 'Answer by tapping: where each scenario card is one option, the card itself is the button, and feedback appears as soon as you pick. Judgment questions ask for your reason before you choose.'],
     ['2026-12-19', 'Stronger colour on answers: the right answer turns green and a wrong pick red, each with a label, and judgment calls show in amber.'],
     ['2026-12-19', 'Refreshed the look: paper cards for scenes, a serif voice for questions, topic chips, a level meter, and clear right and wrong marks on answers.'],
     ['2026-12-19', 'Tagged every question with a principle and a disposition, marked which ones depend on current practice, and started the archive. Retired the “humans or agents” comment question because its Yes/No choices did not answer an either/or question; it is replaced by a clearer version.'],
