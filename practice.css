@@ -190,3 +190,7 @@ h1,h2,h3{letter-spacing:-.02em;}
 .taste-timeline p{margin:2px 0 0;color:var(--ds-ink-2);max-width:680px;}
 .taste-archived{max-width:680px;}
 .taste-badge-muted{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--ds-ink-2);background:var(--ds-raised);border-radius:6px;padding:3px 8px;}
+
+.taste-plan-h{font-size:15px;font-weight:650;margin:18px 0 6px;}
+.taste-evidence{margin:0;padding-left:18px;display:grid;gap:8px;}
+.taste-evidence li{line-height:1.55;}

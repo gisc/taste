@@ -79,6 +79,7 @@ export const curation = {
 
 // Newest first. Say what changed and why, so returning learners know what is new.
 export const changes = [
+    ['2026-12-19', 'Replaced the video links under “How the practice works” with the research behind the method, with sources.'],
     ['2026-12-19', 'Every “Make the call” question now marks its strongest answer, explains why the others are weaker, and says what would change the call. The redesign question now calls for a randomized A/B test with enough users and time.'],
     ['2026-12-19', 'New modern look across the site, the heading “Develop Taste”, and a visual Why page (formerly the principles page) with an overview, topic chart, principle cards, the review cycle and this timeline.'],
     ['2026-12-19', 'Answer by tapping: where each scenario card is one option, the card itself is the button, and feedback appears as soon as you pick. Judgment questions ask for your reason before you choose.'],
