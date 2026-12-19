@@ -79,6 +79,7 @@ export const curation = {
 
 // Newest first. Say what changed and why, so returning learners know what is new.
 export const changes = [
+    ['2026-12-19', 'Refreshed the look: paper cards for scenes, a serif voice for questions, topic chips, a level meter, and clear right and wrong marks on answers.'],
     ['2026-12-19', 'Tagged every question with a principle and a disposition, marked which ones depend on current practice, and started the archive. Retired the “humans or agents” comment question because its Yes/No choices did not answer an either/or question; it is replaced by a clearer version.'],
     ['2026-12-19', 'Added drawn questions on frontend and product, AI agents and evals, engineering, forward deployed work and applied domains, with topics and levels.'],
 ];

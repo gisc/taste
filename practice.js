@@ -29,26 +29,37 @@ function shape(s){
  return n;
 }
 function picker(){
- const wrap=el('div','taste-topic'), label=el('label',null,'Topic '), select=el('select');
- for(const [k,v] of domains){const o=el('option',null,v);o.value=k;o.selected=k===state.domain;select.append(o);}
- select.addEventListener('change',()=>{
-  // A pending revisit goes back in the queue, and the fresh question it was holding back counts as seen.
-  const cursors={...state.cursors}, retry=[...state.retry];
-  if(state.review){cursors[state.domain]=(cursors[state.domain]??0)+1;retry.push({at:state.turn,id:state.review});}
-  cursors[select.value]??=0; state={...state,domain:select.value,cursors,retry,review:null};save();render(true);
- });
- label.append(select);wrap.append(label);return wrap;
+ // Topic chips. A scroll row on phones, a wrapping row on wider screens.
+ const wrap=el('div','taste-topic'); wrap.setAttribute('role','group'); wrap.setAttribute('aria-label','Topic');
+ for(const [k,v] of domains){
+  const b=el('button','taste-chip'); b.type='button'; b.dataset.domain=k; b.setAttribute('aria-pressed',String(k===state.domain));
+  b.append(el('span','taste-dot'),el('span',null,v));
+  b.addEventListener('click',()=>{
+   if(k===state.domain) return;
+   // A pending revisit goes back in the queue, and the fresh question it was holding back counts as seen.
+   const cursors={...state.cursors}, retry=[...state.retry];
+   if(state.review){cursors[state.domain]=(cursors[state.domain]??0)+1;retry.push({at:state.turn,id:state.review});}
+   cursors[k]??=0; state={...state,domain:k,cursors,retry,review:null};save();render(true);
+  });
+  wrap.append(b);
+ }
+ return wrap;
 }
 function render(focus=false){
  const d=bank.find(q=>q.id===state.review)??getDrill(state.cursors[state.domain]??0,state.domain);
  const visual=el('section','taste-visual'), visualLabel=`Question ${state.turn+1}${state.review?' · Revisit':''}`;
  visual.tabIndex=-1; visual.setAttribute('aria-label',`${visualLabel}: ${d.skill}. Scenarios.`);
- const kicker=el('div','taste-kicker');kicker.append(el('span',null,visualLabel),el('span',null,topics.get(d.domain)),el('span',null,d.skill),el('span',null,`Level ${d.level}`));
+ const kicker=el('div','taste-kicker'), topic=el('span','taste-tag'); topic.dataset.domain=d.domain; topic.append(el('span','taste-dot'),document.createTextNode(topics.get(d.domain)));
+ const level=el('span','taste-level'); level.setAttribute('aria-label',`Level ${d.level} of 3`); for(let i=1;i<=3;i++)level.append(el('i',i<=d.level?'on':null)); level.append(el('span',null,`Level ${d.level}`));
+ kicker.append(el('span','taste-count',visualLabel),topic,el('span','taste-skill',d.skill),level);
  const scenes=el('div',`taste-scenes${d.scenes.length>1?' taste-multi':''}`);
  for(const s of d.scenes){
   const f=el('figure','taste-scene');
   const h=s.art?s.h:134, img=svg('svg',{class:`taste-art${s.code?' taste-art-code':''}`,viewBox:`0 0 360 ${h}`,role:'img','aria-label':`${s.title}. ${s.art?s.alt:s.lines.join(' ')}`});
-  img.append(svg('rect',{class:'taste-art-bg',width:360,height:h,rx:13}),svg('text',{class:'taste-art-label',x:19,y:27,'aria-hidden':'true'},s.title),svg('path',{class:'taste-art-rule',d:'M19 41h322'}));
+  const m=/^([A-D]) · (.*)$/.exec(s.title);
+  img.append(svg('rect',{class:'taste-art-bg',width:360,height:h,rx:13}),svg('path',{class:'taste-art-rule',d:'M19 41h322'}));
+  if(m) img.append(svg('circle',{class:'taste-art-badge',cx:29,cy:22,r:10,'aria-hidden':'true'}),svg('text',{class:'taste-art-letter',x:29,y:26.5,'text-anchor':'middle','aria-hidden':'true'},m[1]),svg('text',{class:'taste-art-label',x:46,y:27,'aria-hidden':'true'},m[2]));
+  else img.append(svg('text',{class:'taste-art-label',x:19,y:27,'aria-hidden':'true'},s.title));
   const body=svg('g',{'aria-hidden':'true'});
   if(s.art) for(const a of s.art){const n=shape(a); if(n)body.append(n);}
   else s.lines.forEach((l,i)=>body.append(svg('text',{class:'taste-art-line',x:19,y:69+i*23},l)));
@@ -71,7 +82,9 @@ function render(focus=false){
  check.addEventListener('click',()=>{
   if(chosen===null||options.disabled) return;
   const note=textarea?.value.trim(); options.disabled=true;reasonLabel?.remove();
-  const feedback=el('div','taste-feedback');feedback.tabIndex=-1;
+  const feedback=el('div',`taste-feedback ${judgment?'taste-fb-judge':chosen===d.correct?'taste-fb-right':'taste-fb-wrong'}`);feedback.tabIndex=-1;
+  const labels=[...options.querySelectorAll('.taste-choice')];
+  if(!judgment){labels[d.correct].classList.add('taste-right');if(chosen!==d.correct)labels[chosen].classList.add('taste-wrong');}
   feedback.append(el('h3',null,judgment?'Something to weigh':chosen===d.correct?'That’s right':'Not quite'),el('p',null,d.choices[chosen].feedback));
   const why=el('p');why.append(el('strong',null,'What to look for: '),document.createTextNode(d.takeaway));feedback.append(why);
   const month=new Date(`${d.reviewed}-01T00:00:00`).toLocaleDateString('en-GB',{month:'short',year:'numeric'});
