@@ -9,7 +9,7 @@ let state=fresh(), canSave=true;
 try {
  const raw=localStorage.getItem(key), old=raw?null:localStorage.getItem(oldKey);
  if(raw){ const s=JSON.parse(raw); if(count(s.turn)&&topics.has(s.domain)&&s.cursors&&typeof s.cursors==='object'&&Object.entries(s.cursors).every(([k,v])=>topics.has(k)&&count(v))&&Array.isArray(s.retry)) state={...s,retry:s.retry.filter(r=>r&&known(r.id)&&Number.isSafeInteger(r.at)),review:known(s.review)?s.review:null}; }
- else if(old){ const s=JSON.parse(old); if(count(s.turn)&&count(s.cursor)&&Array.isArray(s.retry)) state={...fresh(),turn:s.turn,cursors:{all:s.cursor},retry:s.retry.filter(r=>r&&known(r.id)&&Number.isSafeInteger(r.at))}; }
+ else if(old){ const s=JSON.parse(old); if(count(s.turn)&&count(s.cursor)&&Array.isArray(s.retry)) { const retry=s.retry.filter(r=>r&&known(r.id)&&Number.isSafeInteger(r.at)), pending=known(s.review); if(pending)retry.push({at:s.turn,id:s.review}); state={...fresh(),turn:s.turn,cursors:{all:s.cursor+(pending?1:0)},retry}; } }
 } catch {canSave=false;}
 const save=()=>{try{localStorage.setItem(key,JSON.stringify(state));canSave=true;}catch{canSave=false;}};
 const el=(tag,cls,text)=>{ const n=document.createElement(tag); if(cls)n.className=cls; if(text!==undefined)n.textContent=text;return n;};

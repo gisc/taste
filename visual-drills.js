@@ -25,7 +25,7 @@ const product = [
         choices: [pick('A', 'Three filled buttons compete for attention, so people read all three before acting.'), pick('B', 'One strong button signals the main action. The others stay available, just quieter.')], correct: 1,
         takeaway: 'If everything is emphasised, nothing is. Give the most common action the strongest weight.' },
     { id: 'align', domain: 'product', level: 1, skill: 'Spot the detail',
-        scenes: [art('Sign-up form', 'A form with four labelled input boxes: Name, Email, Phone and City. Look closely at where each box starts.', 196,
+        scenes: [art('Sign-up form', 'A form with four labelled input boxes. Measured from the left of the form, the Name box starts at 98 units, Email at 98, Phone at 106 and City at 98.', 196,
             ['Name', 'Email', 'Phone', 'City'].map((s, i) => [T(30, 78 + i * 33, s, { size: 15, fill: 'ink2' }), R(s === 'Phone' ? 106 : 98, 61 + i * 33, 232, 25, { r: 4, fill: 'page', stroke: 'ink4' })]))],
         q: 'Which box is out of line with the others?',
         choices: [pick('Name', 'This box starts at the same left edge as Email and City.'), pick('Email', 'This box starts at the same left edge as Name and City.'), pick('Phone', 'The phone box starts a little further right than the rest. Small misalignments make a form feel unfinished, even when nobody can say why.'), pick('City', 'This box starts at the same left edge as Name and Email.')], correct: 2,
