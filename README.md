@@ -12,7 +12,7 @@ Run `python -m http.server 8000` from this folder and open `http://localhost:800
 
 ## Keeping it current
 
-The field moves quickly, so the bank is maintained rather than finished. The rules, also shown on the [principles page](principles.html):
+The field moves quickly, so the bank is maintained rather than finished. The rules, also shown on the [Why page](why.html):
 
 - **Principles and dispositions are the stable core.** Every question names one timeless principle and one disposition in `curation.js`. Add a new principle only when several questions need it.
 - **Timeless or current.** Mark a question `current` when its justification depends on today's standards, tools or research (WCAG, platform guidelines, AI eval practice), and give it the month it was last reviewed and its sources.

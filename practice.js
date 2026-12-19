@@ -92,7 +92,7 @@ function render(focus=false){
   feedback.append(el('h3',null,judgment?`You picked ${d.choices[i].label}. Something to weigh`:i===d.correct?'That’s right':`Not quite: the answer is ${d.choices[d.correct].label}`),el('p',null,d.choices[i].feedback));
   const why=el('p');why.append(el('strong',null,'What to look for: '),document.createTextNode(d.takeaway));feedback.append(why);
   const month=new Date(`${d.reviewed}-01T00:00:00`).toLocaleDateString('en-GB',{month:'short',year:'numeric'});
-  const meta=el('p','taste-meta taste-meta-top'), link=el('a',null,principles[d.principle][0]);link.href=`./principles.html#${d.principle}`;
+  const meta=el('p','taste-meta taste-meta-top'), link=el('a',null,principles[d.principle][0]);link.href=`./why.html#${d.principle}`;
   meta.append(el('strong',null,'Principle: '),link,document.createTextNode('. '),el('strong',null,'Disposition: '),document.createTextNode(`${dispositions[d.disposition][0]}.`));
   const fresh=el('p','taste-meta',d.currency==='current'?`Current practice, last reviewed ${month}. Standards and tools here may change.`:'Timeless: the reasoning should hold as tools change.');
   d.sources.forEach(([l,url],k)=>{fresh.append(document.createTextNode(k?' · ':' Source: '));const a=el('a',null,l);a.href=url;a.target='_blank';a.rel='noopener noreferrer';fresh.append(a);});
