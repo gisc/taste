@@ -50,6 +50,7 @@ const N = (p, d, ...s) => [p, d, 'current', '2026-12', s];
 export const curation = {
     // Public digital services, generalised (Dec 2026)
     'search-fallback': T('reader', 'care'), 'fix-first': T('real-goal', 'attention'), 'shared-platform': T('mechanism', 'ownership'),
+    'task-or-outcome': T('real-goal', 'conviction'),
     'log-pii': T('trust', 'care'), 'least-access': T('trust', 'ownership'),
     'alt-text': N('reader', 'care', src.wcagNonText), 'scan-clean': N('evidence', 'scepticism', src.gdsTools),
     // Starter
@@ -85,6 +86,7 @@ export const curation = {
 
 // Newest first. Say what changed and why, so returning learners know what is new.
 export const changes = [
+    ['2026-12-19', 'New question: should you give a personal AI agent a task or an outcome?'],
     ['2026-12-19', 'Topics reorganised into eight lasting areas that follow how software is made: product and priorities, interface and accessibility, code and architecture, testing and operations, data and experiments, AI systems and evals, security and privacy, and writing and collaboration. Every question was retagged, and two security and privacy questions were added.'],
     ['2026-12-19', 'Five new questions on running digital services at scale: forgiving search, reading analytics signals together, shared platforms over one-off builds, AI-drafted alt text, and why a clean accessibility scan is not the finish line.'],
     ['2026-12-19', 'Replaced the video links under “How the practice works” with the research behind the method, with sources.'],

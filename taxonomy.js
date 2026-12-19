@@ -21,7 +21,7 @@ const by = {
     code: 'refund queue phone round time boolean-trap shared-platform float-money',
     ops: 'one-button log-line p99 rollout flaky n-plus-one expand-contract',
     data: 'pretty-worse hidden-tradeoff axis-zero sensor-gap pie-rank small-gap',
-    ai: 'comment-author repeating-fix first-run bad-loop empty-test-run citation deleted-test happy-path position-bias scope-creep rubric error-analysis first-failure tutor',
+    ai: 'comment-author repeating-fix first-run bad-loop empty-test-run citation deleted-test happy-path position-bias scope-creep rubric error-analysis first-failure tutor task-or-outcome',
     trust: 'approval leaked-secret demo-data log-pii least-access',
     comms: 'separate receive definitely necessary calendar accommodate occasion privilege maintenance tomorrow rhythm beginning parallel specific-request field-report',
 };
