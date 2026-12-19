@@ -1,4 +1,5 @@
 import {bank,getDrill,domains,inDomain} from './drills.js';
+import {principles,dispositions} from './curation.js';
 const root=document.querySelector('#taste-practice'), storage=document.querySelector('#taste-storage');
 const key='taste-progress-v2', oldKey='taste-progress-v1';
 const known=id=>bank.some(q=>q.id===id), topics=new Map(domains);
@@ -7,8 +8,8 @@ const count=n=>Number.isSafeInteger(n)&&n>=0;
 let state=fresh(), canSave=true;
 try {
  const raw=localStorage.getItem(key), old=raw?null:localStorage.getItem(oldKey);
- if(raw){ const s=JSON.parse(raw); if(count(s.turn)&&topics.has(s.domain)&&s.cursors&&typeof s.cursors==='object'&&Object.entries(s.cursors).every(([k,v])=>topics.has(k)&&count(v))&&Array.isArray(s.retry)&&s.retry.every(r=>r&&known(r.id)&&Number.isSafeInteger(r.at))&&(s.review===null||known(s.review))) state=s; }
- else if(old){ const s=JSON.parse(old); if(count(s.turn)&&count(s.cursor)&&Array.isArray(s.retry)&&s.retry.every(r=>r&&known(r.id)&&Number.isSafeInteger(r.at))) state={...fresh(),turn:s.turn,cursors:{all:s.cursor},retry:s.retry}; }
+ if(raw){ const s=JSON.parse(raw); if(count(s.turn)&&topics.has(s.domain)&&s.cursors&&typeof s.cursors==='object'&&Object.entries(s.cursors).every(([k,v])=>topics.has(k)&&count(v))&&Array.isArray(s.retry)) state={...s,retry:s.retry.filter(r=>r&&known(r.id)&&Number.isSafeInteger(r.at)),review:known(s.review)?s.review:null}; }
+ else if(old){ const s=JSON.parse(old); if(count(s.turn)&&count(s.cursor)&&Array.isArray(s.retry)) state={...fresh(),turn:s.turn,cursors:{all:s.cursor},retry:s.retry.filter(r=>r&&known(r.id)&&Number.isSafeInteger(r.at))}; }
 } catch {canSave=false;}
 const save=()=>{try{localStorage.setItem(key,JSON.stringify(state));canSave=true;}catch{canSave=false;}};
 const el=(tag,cls,text)=>{ const n=document.createElement(tag); if(cls)n.className=cls; if(text!==undefined)n.textContent=text;return n;};
@@ -73,6 +74,12 @@ function render(focus=false){
   const feedback=el('div','taste-feedback');feedback.tabIndex=-1;
   feedback.append(el('h3',null,judgment?'Something to weigh':chosen===d.correct?'That’s right':'Not quite'),el('p',null,d.choices[chosen].feedback));
   const why=el('p');why.append(el('strong',null,'What to look for: '),document.createTextNode(d.takeaway));feedback.append(why);
+  const month=new Date(`${d.reviewed}-01T00:00:00`).toLocaleDateString('en-GB',{month:'short',year:'numeric'});
+  const meta=el('p','taste-meta taste-meta-top'), link=el('a',null,principles[d.principle][0]);link.href=`./principles.html#${d.principle}`;
+  meta.append(el('strong',null,'Principle: '),link,document.createTextNode('. '),el('strong',null,'Disposition: '),document.createTextNode(`${dispositions[d.disposition][0]}.`));
+  const fresh=el('p','taste-meta',d.currency==='current'?`Current practice, last reviewed ${month}. Standards and tools here may change.`:'Timeless: the reasoning should hold as tools change.');
+  d.sources.forEach(([label,url],i)=>{fresh.append(document.createTextNode(i?' · ':' Source: '));const a=el('a',null,label);a.href=url;a.target='_blank';a.rel='noopener noreferrer';fresh.append(a);});
+  feedback.append(meta,fresh);
   if(note){const p=el('p');p.append(el('strong',null,'Your reason: '),document.createTextNode(note));feedback.append(p);}
   const next=el('button',null,'Next question'); next.type='button';
   next.addEventListener('click',()=>{

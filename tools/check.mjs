@@ -1,5 +1,11 @@
 // Checks every drill for structure and for text that runs off its picture. Run: node tools/check.mjs
 import { bank, domains, getDrill, domainSize } from '../drills.js';
+import { principles, dispositions, curation } from '../curation.js';
+import { archived } from '../archive.js';
+// Current-practice questions must be re-checked within this many months. Override today with --today=YYYY-MM-DD.
+const MAX_AGE_MONTHS = 6;
+const today = new Date(process.argv.find(a => a.startsWith('--today='))?.slice(8) ?? Date.now());
+const months = ym => { const [y, m] = ym.split('-').map(Number); return (today.getFullYear() - y) * 12 + today.getMonth() + 1 - m; };
 const problems = [], ids = new Set(), topics = new Set(domains.map(([k]) => k));
 const say = (d, msg) => problems.push(`${d.id}: ${msg}`);
 // Rough text width: average glyph width as a share of font size.
@@ -8,6 +14,11 @@ for (const d of bank) {
     if (ids.has(d.id)) say(d, 'duplicate id'); ids.add(d.id);
     if (!topics.has(d.domain) || d.domain === 'all') say(d, `unknown domain ${d.domain}`);
     if (![1, 2, 3].includes(d.level)) say(d, 'level must be 1, 2 or 3');
+    if (!principles[d.principle]) say(d, 'needs a principle in curation.js');
+    if (!dispositions[d.disposition]) say(d, 'needs a disposition in curation.js');
+    if (!['timeless', 'current'].includes(d.currency) || !/^\d{4}-\d{2}$/.test(d.reviewed ?? '')) say(d, 'needs timeless or current, and a reviewed month');
+    else if (d.currency === 'current' && months(d.reviewed) > MAX_AGE_MONTHS) say(d, `current practice last reviewed ${d.reviewed}: re-check it, then update the month, mark it timeless, revise it, or archive it`);
+    for (const [label, url] of d.sources) if (!label || !/^https:\/\//.test(url)) say(d, 'sources need a label and an https link');
     if (!d.scenes?.length || d.scenes.length > 4) say(d, 'needs one to four scenes');
     if (!d.q || !d.takeaway || !d.skill) say(d, 'missing question, takeaway or skill');
     if (d.choices.some(c => !c.label || !c.feedback)) say(d, 'every choice needs a label and feedback');
@@ -30,11 +41,18 @@ for (const d of bank) {
         }
     }
 }
+for (const id of Object.keys(curation)) if (!ids.has(id)) problems.push(`curation.js lists ${id}, which is not in the bank`);
+for (const a of archived) {
+    if (ids.has(a.drill.id)) problems.push(`${a.drill.id}: archived but still in the bank`);
+    if (!a.reason || !/^\d{4}-\d{2}-\d{2}$/.test(a.archived)) problems.push(`${a.drill.id}: archive entries need a date and a reason`);
+    if (a.replacedBy && !ids.has(a.replacedBy)) problems.push(`${a.drill.id}: replacement ${a.replacedBy} is not in the bank`);
+}
 for (const [k] of domains) {
     const n = domainSize(k), seen = new Set();
     for (let i = n; i < 2 * n; i++) seen.add(getDrill(i, k).id);
     if (seen.size !== n) problems.push(`${k}: second pass visits ${seen.size} of ${n} drills`);
 }
-console.log(`${bank.length} drills in ${domains.length - 1} topics: ${domains.slice(1).map(([k, v]) => `${v} ${domainSize(k)}`).join(', ')}`);
+const cur = bank.filter(d => d.currency === 'current').length;
+console.log(`${bank.length} drills (${bank.length - cur} timeless, ${cur} current practice, ${archived.length} archived) in ${domains.length - 1} topics: ${domains.slice(1).map(([k, v]) => `${v} ${domainSize(k)}`).join(', ')}`);
 if (problems.length) { console.log(problems.join('\n')); process.exit(1); }
 console.log('All checks passed.');
