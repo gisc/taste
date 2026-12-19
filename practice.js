@@ -1,6 +1,6 @@
 import {bank,getDrill,domains,inDomain} from './drills.js';
 import {topics as topicInfo} from './taxonomy.js';
-const blurbs=new Map(topicInfo.map(([k,,b])=>[k,b]));
+const blurbs=new Map(topicInfo.map(([k,,b])=>[k,b])), shorts=new Map([['all','All'],...topicInfo.map(([k,,,sh])=>[k,sh])]);
 import {principles,dispositions} from './curation.js';
 const root=document.querySelector('#taste-practice'), storage=document.querySelector('#taste-storage');
 const key='taste-progress-v2', oldKey='taste-progress-v1';
@@ -31,11 +31,11 @@ function shape(s){
  return n;
 }
 function picker(){
- // Topic chips. A scroll row on phones, a wrapping row on wider screens.
+ // Topic chips. Every topic stays visible: short names (full name in the tooltip), in one row on wider screens and a three-column grid on phones.
  const wrap=el('div','taste-topic'); wrap.setAttribute('role','group'); wrap.setAttribute('aria-label','Topic');
  for(const [k,v] of domains){
-  const b=el('button','taste-chip'); b.type='button'; b.dataset.domain=k; if(blurbs.has(k))b.title=blurbs.get(k); b.setAttribute('aria-pressed',String(k===state.domain));
-  b.append(el('span','taste-dot'),el('span',null,v));
+  const b=el('button','taste-chip'); b.type='button'; b.dataset.domain=k; if(blurbs.has(k))b.title=`${v}: ${blurbs.get(k)}`; b.setAttribute('aria-pressed',String(k===state.domain));
+  b.append(el('span','taste-dot'),el('span',null,shorts.get(k)??v)); b.setAttribute('aria-label',v);
   b.addEventListener('click',()=>{
    if(k===state.domain) return;
    // A pending revisit goes back in the queue, and the fresh question it was holding back counts as seen.

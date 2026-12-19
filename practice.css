@@ -40,13 +40,13 @@ h1,h2,h3{letter-spacing:-.02em;}
 .taste-cta:hover{background:var(--ds-accent-2);color:#fff;}
 
 /* Topic chips */
-.taste-topic{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 24px;}
-.taste-chip{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:6px 13px;border:1px solid var(--ds-hairline);border-radius:999px;background:var(--ds-paper);color:var(--ds-ink-2);font:600 14px var(--sans);cursor:pointer;white-space:nowrap;box-shadow:var(--shadow-sm);transition:border-color .15s,background .15s,color .15s;}
+.taste-topic{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 24px;}
+.taste-chip{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:6px 11px;border:1px solid var(--ds-hairline);border-radius:999px;background:var(--ds-paper);color:var(--ds-ink-2);font:600 14px var(--sans);cursor:pointer;white-space:nowrap;box-shadow:var(--shadow-sm);transition:border-color .15s,background .15s,color .15s;}
 .taste-chip:hover{border-color:var(--ds-ink-4);color:var(--ds-ink);}
 .taste-chip[aria-pressed="true"]{background:var(--ds-ink);border-color:var(--ds-ink);color:#fff;}
 .taste-chip:focus-visible{outline:2px solid var(--ds-accent);outline-offset:2px;}
 .taste-chip[data-domain="all"] .taste-dot{display:none;}
-@media(max-width:560px){.taste-topic{flex-wrap:nowrap;overflow-x:auto;margin-inline:calc(-1*clamp(18px,5vw,40px));padding:2px clamp(18px,5vw,40px) 8px;scrollbar-width:none;}.taste-topic::-webkit-scrollbar{display:none;}}
+@media(max-width:560px){.taste-topic{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;}.taste-chip{justify-content:center;border-radius:10px;padding:6px 6px;font-size:13px;min-height:38px;gap:6px;}}
 
 /* Topic colours: small dots only, never the sole carrier of meaning */
 .taste-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--dot,var(--ds-ink-4));flex:none;}
@@ -145,7 +145,8 @@ h1,h2,h3{letter-spacing:-.02em;}
 
 /* Why page */
 .taste-why .taste-hero{margin-bottom:32px;}
-.taste-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:0 0 44px;}
+.taste-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 44px;}
+@media(max-width:640px){.taste-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}.taste-stat{padding:14px 16px;}}
 .taste-stat{background:var(--ds-paper);border:1px solid var(--ds-hairline);border-radius:var(--radius);padding:18px 20px;box-shadow:var(--shadow-sm);}
 .taste-stat strong{display:block;font:700 34px/1 var(--sans);letter-spacing:-.04em;color:var(--ds-ink);}
 .taste-stat span{display:block;margin-top:6px;color:var(--ds-ink-3);font-size:14px;}
@@ -194,3 +195,16 @@ h1,h2,h3{letter-spacing:-.02em;}
 .taste-plan-h{font-size:15px;font-weight:650;margin:18px 0 6px;}
 .taste-evidence{margin:0;padding-left:18px;display:grid;gap:8px;}
 .taste-evidence li{line-height:1.55;}
+/* Phones held sideways: little height, so keep the header out of the way and the question in view. */
+@media(orientation:landscape) and (max-height:520px){
+.taste-nav{position:static;}
+.taste-nav-in{min-height:48px;}
+.taste-wrap{padding:14px 16px 28px;}
+.taste-hero{margin:0 0 12px;}
+.taste-hero h1{font-size:24px;}
+.taste-topic{gap:4px;margin-bottom:14px;}
+.taste-chip{min-height:30px;padding:3px 8px;font-size:12.5px;gap:4px;}
+}
+/* Large screens: a little more room for the scenes. */
+@media(min-width:1280px){.taste-wrap{max-width:1040px;}}
+@media(min-width:1280px){.taste-nav-in{max-width:1040px;}}

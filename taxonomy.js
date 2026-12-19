@@ -4,15 +4,16 @@
 // work with AI, keep people safe, and communicate. New fields (a new kind of AI tool, a new
 // industry) become new questions inside these topics, not new topics.
 // This file is the single source of a question's topic: questions do not carry their own.
+// [key, full label, description, short label for narrow screens]
 export const topics = [
-    ['framing', 'Product & priorities', 'What to build, for whom, and what to leave out.'],
-    ['design', 'Interface & accessibility', 'What people see, read and tap, including people with disabilities.'],
-    ['code', 'Code & architecture', 'Code, APIs and systems that the next person can change safely.'],
-    ['ops', 'Testing & operations', 'Evidence that it works, and keeping it working in production.'],
-    ['data', 'Data & experiments', 'Charts, metrics and experiments that tell the truth.'],
-    ['ai', 'AI systems & evals', 'Working with AI agents and models, and judging their output.'],
-    ['trust', 'Security & privacy', 'Access, secrets, personal data and approvals.'],
-    ['comms', 'Writing & collaboration', 'Words, reviews and reports that other people act on.'],
+    ['framing', 'Product & priorities', 'What to build, for whom, and what to leave out.', 'Product'],
+    ['design', 'Interface & accessibility', 'What people see, read and tap, including people with disabilities.', 'Interface'],
+    ['code', 'Code & architecture', 'Code, APIs and systems that the next person can change safely.', 'Code'],
+    ['ops', 'Testing & operations', 'Evidence that it works, and keeping it working in production.', 'Testing'],
+    ['data', 'Data & experiments', 'Charts, metrics and experiments that tell the truth.', 'Data'],
+    ['ai', 'AI systems & evals', 'Working with AI agents and models, and judging their output.', 'AI & evals'],
+    ['trust', 'Security & privacy', 'Access, secrets, personal data and approvals.', 'Security'],
+    ['comms', 'Writing & collaboration', 'Words, reviews and reports that other people act on.', 'Writing'],
 ];
 
 const by = {
