@@ -1,4 +1,6 @@
 import { bank, domains } from './drills.js';
+import { topics as topicInfo } from './taxonomy.js';
+const blurb = new Map(topicInfo.map(([k, , b]) => [k, b]));
 import { principles, dispositions, changes } from './curation.js';
 import { archived } from './archive.js';
 
@@ -41,7 +43,7 @@ const chart = document.querySelector('#topics'), most = Math.max(...topics.map((
 const legend = el('div', 'taste-legend'); legend.append(el('span', 'taste-key taste-key-t', 'Timeless'), el('span', 'taste-key taste-key-c', 'Current practice')); chart.append(legend);
 for (const [k, name] of topics) {
     const qs = bank.filter(d => d.domain === k), cur = qs.filter(d => d.currency === 'current').length, row = el('div', 'taste-bar-row');
-    row.dataset.domain = k;
+    row.dataset.domain = k; row.title = blurb.get(k) ?? '';
     const label = el('span', 'taste-bar-label'); label.append(el('span', 'taste-dot'), document.createTextNode(name));
     const track = el('div', 'taste-bar'); track.setAttribute('role', 'img'); track.setAttribute('aria-label', `${name}: ${qs.length - cur} timeless, ${cur} current`);
     const t = el('span', 'taste-bar-t'), c = el('span', 'taste-bar-c'); t.style.width = `${(qs.length - cur) / most * 100}%`; c.style.width = `${cur / most * 100}%`;

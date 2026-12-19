@@ -1,4 +1,6 @@
 import {bank,getDrill,domains,inDomain} from './drills.js';
+import {topics as topicInfo} from './taxonomy.js';
+const blurbs=new Map(topicInfo.map(([k,,b])=>[k,b]));
 import {principles,dispositions} from './curation.js';
 const root=document.querySelector('#taste-practice'), storage=document.querySelector('#taste-storage');
 const key='taste-progress-v2', oldKey='taste-progress-v1';
@@ -8,7 +10,7 @@ const count=n=>Number.isSafeInteger(n)&&n>=0;
 let state=fresh(), canSave=true;
 try {
  const raw=localStorage.getItem(key), old=raw?null:localStorage.getItem(oldKey);
- if(raw){ const s=JSON.parse(raw); if(count(s.turn)&&topics.has(s.domain)&&s.cursors&&typeof s.cursors==='object'&&Object.entries(s.cursors).every(([k,v])=>topics.has(k)&&count(v))&&Array.isArray(s.retry)) state={...s,retry:s.retry.filter(r=>r&&known(r.id)&&Number.isSafeInteger(r.at)),review:known(s.review)?s.review:null}; }
+ if(raw){ const s=JSON.parse(raw); if(s&&s.cursors&&typeof s.cursors==='object'){ if(!topics.has(s.domain))s.domain='all'; s.cursors=Object.fromEntries(Object.entries(s.cursors).filter(([k])=>topics.has(k))); s.cursors.all??=0; } if(count(s.turn)&&topics.has(s.domain)&&s.cursors&&typeof s.cursors==='object'&&Object.entries(s.cursors).every(([k,v])=>topics.has(k)&&count(v))&&Array.isArray(s.retry)) state={...s,retry:s.retry.filter(r=>r&&known(r.id)&&Number.isSafeInteger(r.at)),review:known(s.review)?s.review:null}; }
  else if(old){ const s=JSON.parse(old); if(count(s.turn)&&count(s.cursor)&&Array.isArray(s.retry)) { const retry=s.retry.filter(r=>r&&known(r.id)&&Number.isSafeInteger(r.at)), pending=known(s.review); if(pending)retry.push({at:s.turn,id:s.review}); state={...fresh(),turn:s.turn,cursors:{all:s.cursor+(pending?1:0)},retry}; } }
 } catch {canSave=false;}
 const save=()=>{try{localStorage.setItem(key,JSON.stringify(state));canSave=true;}catch{canSave=false;}};
@@ -32,7 +34,7 @@ function picker(){
  // Topic chips. A scroll row on phones, a wrapping row on wider screens.
  const wrap=el('div','taste-topic'); wrap.setAttribute('role','group'); wrap.setAttribute('aria-label','Topic');
  for(const [k,v] of domains){
-  const b=el('button','taste-chip'); b.type='button'; b.dataset.domain=k; b.setAttribute('aria-pressed',String(k===state.domain));
+  const b=el('button','taste-chip'); b.type='button'; b.dataset.domain=k; if(blurbs.has(k))b.title=blurbs.get(k); b.setAttribute('aria-pressed',String(k===state.domain));
   b.append(el('span','taste-dot'),el('span',null,v));
   b.addEventListener('click',()=>{
    if(k===state.domain) return;

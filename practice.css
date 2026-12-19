@@ -50,8 +50,8 @@ h1,h2,h3{letter-spacing:-.02em;}
 
 /* Topic colours: small dots only, never the sole carrier of meaning */
 .taste-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--dot,var(--ds-ink-4));flex:none;}
-[data-domain="product"]{--dot:#d0643f;} [data-domain="agents"]{--dot:#3e6fd8;} [data-domain="eng"]{--dot:#1f8a5b;}
-[data-domain="fde"]{--dot:#8458c9;} [data-domain="applied"]{--dot:#c99a12;} [data-domain="craft"]{--dot:#8a8f98;}
+[data-domain="framing"]{--dot:#d0643f;} [data-domain="design"]{--dot:#c2417a;} [data-domain="code"]{--dot:#1f8a5b;} [data-domain="ops"]{--dot:#0f7c8c;}
+[data-domain="data"]{--dot:#c99a12;} [data-domain="ai"]{--dot:#3e6fd8;} [data-domain="trust"]{--dot:#8458c9;} [data-domain="comms"]{--dot:#8a8f98;}
 .taste-chip[aria-pressed="true"] .taste-dot{box-shadow:0 0 0 2px rgba(255,255,255,.9);}
 
 /* Question card */

@@ -2,7 +2,7 @@
 
 Practise noticing errors, comparing alternatives, and making decisions you can explain. Each question shows one to four original scenario images. Answers with a defined criterion get immediate feedback. Judgment questions offer a trade-off without scoring the learner's opinion or their written explanation.
 
-Questions cover six topics: frontend and product appeal, AI agents and evals, engineering, forward deployed work, applied domains (health, finance, logistics, agriculture, education, public data) and writing detail. Most new questions are drawn scenes: UI mockups, charts, diffs, traces and agent sessions. Learners can practise all topics or pick one.
+Questions are grouped into eight lasting topics that follow how software is made (see `taxonomy.js`): product and priorities, interface and accessibility, code and architecture, testing and operations, data and experiments, AI systems and evals, security and privacy, and writing and collaboration. Scenarios come from many settings, such as health, finance, logistics, agriculture, education, public services and field work with customers. Most new questions are drawn scenes: UI mockups, charts, diffs, traces and agent sessions. Learners can practise all topics or pick one.
 
 Each question has a level: 1 notice a detail, 2 compare alternatives, 3 judge a system or process. After the starter sequence, the first pass goes level by level with topics mixed; later passes rotate the bank, and missed items can come back. This is repeatable practice, not an unlimited supply of unique questions. No account or back end is required. Progress is stored in the browser; written reasons are not retained or sent.
 
@@ -23,7 +23,7 @@ The field moves quickly, so the bank is maintained rather than finished. The rul
 
 ## Add a question
 
-Add a drill in `visual-drills.js` (or `drills.js` for text-only ones), and its entry in `curation.js`, with a stable unique `id`, a `domain`, a `level`, a skill label, one to four scenes, one question, and feedback for every choice. Give objective questions a zero-based `correct` index, and judgment questions a `why` prompt instead. End with one useful takeaway, and make sure the justification would hold up if someone checked it.
+Add a drill in `visual-drills.js` (or `drills.js` for text-only ones), and its entry in `curation.js`, with a stable unique `id`, its topic in `taxonomy.js`, a `level`, a skill label, one to four scenes, one question, and feedback for every choice. Every question has a zero-based `correct` index for its strongest answer. Judgment questions also get a `why` prompt and a `shifts` line saying what would change the call. End with one useful takeaway, and make sure the justification would hold up if someone checked it.
 
 A scene is either short text lines (`scene` or `code`) or a drawing made with the helpers in `visuals.js` (`art`, plus `bars`, `plot`, `pie`, `diff`, `btn`, `panel`, `bubble` and others). Every drawing needs `alt` text that describes what matters, because screen readers read it instead of the picture. Scenes titled `A · …`, `B · …` with one choice each may be shown in a different order on later passes, so their feedback must not mention letters.
 
