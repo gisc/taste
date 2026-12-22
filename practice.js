@@ -1,18 +1,24 @@
-import {bank,getDrill,domains,inDomain} from './drills.js';
+import {bank,nextDrill,present,hasCards,domains,domainSize,inDomain} from './drills.js';
 import {topics as topicInfo} from './taxonomy.js';
 const blurbs=new Map(topicInfo.map(([k,,b])=>[k,b])), shorts=new Map([['all','All'],...topicInfo.map(([k,,,sh])=>[k,sh])]);
 import {principles,dispositions} from './curation.js';
 const root=document.querySelector('#taste-practice'), storage=document.querySelector('#taste-storage');
 const key='taste-progress-v2', oldKey='taste-progress-v1';
 const known=id=>bank.some(q=>q.id===id), topics=new Map(domains);
-const fresh=()=>({turn:0,domain:'all',cursors:{all:0},retry:[],review:null});
+// log: question id -> {n: times answered, at: turn last answered, first: right first time?, miss: times missed}
+const fresh=()=>({turn:0,domain:'all',log:{},retry:[],review:null});
 const count=n=>Number.isSafeInteger(n)&&n>=0;
 let state=fresh(), canSave=true;
+const cleanRetry=list=>Array.isArray(list)?list.filter(r=>r&&known(r.id)&&Number.isSafeInteger(r.at)):[];
+const cleanLog=log=>log&&typeof log==='object'?Object.fromEntries(Object.entries(log).filter(([id,e])=>known(id)&&e&&count(e.n)&&count(e.at)&&count(e.miss))):{};
 try {
- const raw=localStorage.getItem(key), old=raw?null:localStorage.getItem(oldKey);
- if(raw){ const s=JSON.parse(raw); if(s&&s.cursors&&typeof s.cursors==='object'){ if(!topics.has(s.domain))s.domain='all'; s.cursors=Object.fromEntries(Object.entries(s.cursors).filter(([k])=>topics.has(k))); s.cursors.all??=0; } if(count(s.turn)&&topics.has(s.domain)&&s.cursors&&typeof s.cursors==='object'&&Object.entries(s.cursors).every(([k,v])=>topics.has(k)&&count(v))&&Array.isArray(s.retry)) state={...s,retry:s.retry.filter(r=>r&&known(r.id)&&Number.isSafeInteger(r.at)),review:known(s.review)?s.review:null}; }
- else if(old){ const s=JSON.parse(old); if(count(s.turn)&&count(s.cursor)&&Array.isArray(s.retry)) { const retry=s.retry.filter(r=>r&&known(r.id)&&Number.isSafeInteger(r.at)), pending=known(s.review); if(pending)retry.push({at:s.turn,id:s.review}); state={...fresh(),turn:s.turn,cursors:{all:s.cursor+(pending?1:0)},retry}; } }
+ // Older saves kept a position instead of a log. They keep their question count and revisit queue.
+ const s=JSON.parse(localStorage.getItem(key)??localStorage.getItem(oldKey)??'null');
+ if(s&&count(s.turn)) state={turn:s.turn,domain:topics.has(s.domain)?s.domain:'all',log:cleanLog(s.log),retry:cleanRetry(s.retry),review:known(s.review)?s.review:null};
 } catch {canSave=false;}
+// A link such as ./?q=simpson opens that question first.
+const asked=new URLSearchParams(location.search).get('q'); let linked=known(asked)?asked:null;
+const unlink=()=>{ if(linked){linked=null;history.replaceState(null,'',location.pathname);} };
 const save=()=>{try{localStorage.setItem(key,JSON.stringify(state));canSave=true;}catch{canSave=false;}};
 const el=(tag,cls,text)=>{ const n=document.createElement(tag); if(cls)n.className=cls; if(text!==undefined)n.textContent=text;return n;};
 const svg=(tag,attrs,text)=>{const n=document.createElementNS('http://www.w3.org/2000/svg',tag); for(const [k,v] of Object.entries(attrs)) n.setAttribute(k,v); if(text!==undefined)n.textContent=text; return n;};
@@ -38,18 +44,34 @@ function picker(){
   b.append(el('span','taste-dot'),el('span',null,shorts.get(k)??v)); b.setAttribute('aria-label',v);
   b.addEventListener('click',()=>{
    if(k===state.domain) return;
-   // A pending revisit goes back in the queue, and the fresh question it was holding back counts as seen.
-   const cursors={...state.cursors}, retry=[...state.retry];
-   if(state.review){cursors[state.domain]=(cursors[state.domain]??0)+1;retry.push({at:state.turn,id:state.review});}
-   cursors[k]??=0; state={...state,domain:k,cursors,retry,review:null};save();render(true);
+   // A pending revisit goes back in the queue.
+   const retry=[...state.retry]; if(state.review)retry.push({at:state.turn,id:state.review});
+   unlink(); state={...state,domain:k,retry,review:null};save();render(true);
   });
   wrap.append(b);
  }
  return wrap;
 }
+function summary(){
+ // What the learner has done so far, and which principles catch them out. Shown once there is enough to say.
+ const box=el('section','taste-progress'), seen=bank.filter(q=>state.log[q.id]);
+ if(seen.length<3){box.hidden=true;return box;}
+ const first=seen.filter(q=>state.log[q.id].first).length, back=state.retry.length+(state.review?1:0);
+ box.append(el('h2',null,'Your practice'));
+ const bar=el('div','taste-progress-bar'), fill=el('span'); fill.style.width=`${seen.length/domainSize('all')*100}%`; bar.setAttribute('aria-hidden','true'); bar.append(fill);
+ box.append(bar,el('p',null,`${seen.length} of ${domainSize('all')} questions seen. ${first} right first time.${back?` ${back} coming back.`:''}`));
+ const misses=new Map(); for(const q of seen) if(state.log[q.id].miss) misses.set(q.principle,(misses.get(q.principle)??0)+1);
+ const top=[...misses].sort((a,b)=>b[1]-a[1]).slice(0,3);
+ if(top.length){
+  const p=el('p');p.append(el('strong',null,'What catches you out: '));
+  top.forEach(([id,n],i)=>{const a=el('a',null,principles[id][0]);a.href=`./why.html#${id}`;p.append(document.createTextNode(i?', ':''),a,document.createTextNode(` (${n})`));});
+  p.append(document.createTextNode('.'));box.append(p);
+ }
+ return box;
+}
 function render(focus=false){
- const d=bank.find(q=>q.id===state.review)??getDrill(state.cursors[state.domain]??0,state.domain);
- const judgment=d.correct===undefined, label=`Question ${state.turn+1}${state.review?' · Revisit':''}`;
+ const d=present(bank.find(q=>q.id===(linked??state.review))??nextDrill(state.log,state.domain),state.turn), revisit=!linked&&!!state.review;
+ const judgment=d.correct===undefined, label=`Question ${state.turn+1}${revisit?' · Revisit':''}`;
  const head=el('section','taste-visual'); head.tabIndex=-1; head.setAttribute('aria-labelledby','taste-question');
  const kicker=el('div','taste-kicker'), topic=el('span','taste-tag'); topic.dataset.domain=d.domain; topic.append(el('span','taste-dot'),document.createTextNode(topics.get(d.domain)));
  const level=el('span','taste-level'); level.setAttribute('aria-label',`Level ${d.level} of 3`); for(let i=1;i<=3;i++)level.append(el('i',i<=d.level?'on':null)); level.append(el('span',null,`Level ${d.level}`));
@@ -60,8 +82,8 @@ function render(focus=false){
  let textarea=null;
  if(d.why){const r=el('label','taste-reason',`${d.why} `);r.append(el('span',null,'(optional, before you pick)'));textarea=el('textarea');textarea.rows=2;textarea.maxLength=400;textarea.placeholder='One sentence is enough.';r.append(textarea);head.append(r);}
  // Scenes titled "A · …" whose letter is also a choice become the answer buttons themselves.
- const letterOf=s=>/^([A-D]) · (.*)$/.exec(s.title)??(/^Comment ([A-D])$/.exec(s.title)&&[s.title,s.title.slice(-1),'Comment']);
- const sceneFor=d.choices.map(c=>d.scenes.findIndex(s=>letterOf(s)?.[1]===c.label));
+ const letterOf=s=>/^([A-D]) · (.*)$/.exec(s.title), cards=hasCards(d);
+ const sceneFor=d.choices.map((c,i)=>cards?i:-1);
  const controls=[]; // one element per choice
  const scenes=el('div',`taste-scenes${d.scenes.length>1?' taste-multi':''}`);
  d.scenes.forEach((s,si)=>{
@@ -80,7 +102,7 @@ function render(focus=false){
  });
  const rest=d.choices.map((c,i)=>i).filter(i=>!controls[i]);
  const options=el('div','taste-options'); options.setAttribute('role','group'); options.setAttribute('aria-labelledby','taste-question');
- options.dataset.count=rest.length; if(rest.some(i=>d.choices[i].label.length>9))options.dataset.long='';
+ options.dataset.count=rest.length; if(rest.some(i=>d.choices[i].label.length>10))options.dataset.long='';
  for(const i of rest){const b=el('button','taste-choice');b.type='button';b.append(el('span',null,d.choices[i].label));controls[i]=b;options.append(b);}
  const hint=el('p','taste-hint',rest.length===d.choices.length?'Pick one to see the feedback.':rest.length?'Tap a card or an option below to answer.':'Tap the card you choose.');
  const after=el('div','taste-after'), actions=el('div','taste-actions');
@@ -101,21 +123,28 @@ function render(focus=false){
   meta.append(el('strong',null,'Principle: '),link,document.createTextNode('. '),el('strong',null,'Disposition: '),document.createTextNode(`${dispositions[d.disposition][0]}.`));
   const fresh=el('p','taste-meta',d.currency==='current'?`Current practice, last reviewed ${month}. Standards and tools here may change.`:'Timeless: the reasoning should hold as tools change.');
   d.sources.forEach(([l,url],k)=>{fresh.append(document.createTextNode(k?' · ':' Source: '));const a=el('a',null,l);a.href=url;a.target='_blank';a.rel='noopener noreferrer';fresh.append(a);});
+  const share=el('a',null,'Link to this question');share.href=`./?q=${d.id}`;fresh.append(document.createTextNode(' '),share);
   feedback.append(meta,fresh);
   if(note){const p=el('p');p.append(el('strong',null,'Your reason: '),document.createTextNode(note));feedback.append(p);}
+  // Record the answer now, so closing the page doesn't lose it. The saved turn moves on with it.
+  const missed=!judgment&&i!==d.correct, was=state.log[d.id], turn=state.turn+1;
+  const log={...state.log,[d.id]:{n:(was?.n??0)+1,at:turn,first:was?was.first:!missed,miss:(was?.miss??0)+(missed?1:0)}};
+  let retry=linked===d.id?state.retry.filter(r=>r.id!==d.id):state.retry;
+  // Each further miss waits longer, and a new question always comes between revisits, so practice keeps moving.
+  if(missed&&!retry.some(r=>r.id===d.id))retry=[...retry,{at:turn+([4,12,30][log[d.id].miss-1]??60),id:d.id}];
+  const due=revisit?undefined:retry.find(r=>r.at<=turn&&r.id!==d.id&&inDomain(r.id,state.domain));
+  // A linked question can interrupt a revisit; that revisit is still waiting.
+  const waiting=linked&&state.review&&state.review!==d.id?state.review:null;
+  state={...state,turn,log,retry:waiting?retry:retry.filter(r=>r!==due),review:waiting??due?.id??null};
+  save(); unlink(); const done=summary(); root.querySelector('.taste-progress').replaceWith(done);
   const next=el('button',null,'Next question'); next.type='button';
-  next.addEventListener('click',()=>{
-    const turn=state.turn+1, due=state.retry.find(r=>r.at<=turn&&r.id!==d.id&&inDomain(r.id,state.domain)), retry=state.retry.filter(r=>r!==due);
-    if(!judgment&&i!==d.correct&&!retry.some(r=>r.id===d.id))retry.push({at:turn+4,id:d.id});
-    state={...state,turn,cursors:{...state.cursors,[state.domain]:(state.cursors[state.domain]??0)+(due?0:1)},retry,review:due?.id??null};
-    save(); render(true);
-  });
+  next.addEventListener('click',()=>render(true));
   after.append(feedback);actions.replaceChildren(next);
   feedback.focus({preventScroll:true}); feedback.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'});
  };
  controls.forEach((c,i)=>c.addEventListener('click',()=>choose(i)));
  const question=el('section','taste-question'); question.append(scenes); if(rest.length)question.append(options); question.append(hint,after,actions);
- root.replaceChildren(picker(),head,question);
+ root.replaceChildren(picker(),head,question,summary());
  storage.textContent=canSave?'Progress stays on this browser.':'This browser isn’t saving progress. You can still practise on this page.';
  if(focus){head.focus({preventScroll:true});head.scrollIntoView({block:'start'});}
 }

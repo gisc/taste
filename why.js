@@ -60,7 +60,9 @@ for (const [id, [name, why]] of Object.entries(principles)) {
     const head = el('div', 'taste-card-head'); head.append(icon(id), el('span', 'taste-count-badge', plural(qs.length, 'question')));
     const dots = el('div', 'taste-card-areas'); for (const a of areas) { const d = el('span', 'taste-dot'); d.dataset.domain = a; d.title = new Map(domains).get(a); dots.append(d); }
     dots.setAttribute('aria-label', `Topics: ${areas.map(a => new Map(domains).get(a)).join(', ')}`);
-    card.append(head, el('h3', null, name), el('p', null, why), dots);
+    const list = el('details', 'taste-card-list'), ul = el('ul'); list.append(el('summary', null, 'See the questions'), ul);
+    for (const d of qs) { const li = el('li'), a = el('a', null, d.q); a.href = `./?q=${d.id}`; li.append(a); ul.append(li); }
+    card.append(head, el('h3', null, name), el('p', null, why), dots, list);
     grid.append(card);
 }
 
@@ -79,12 +81,17 @@ for (const [date, note] of changes) { const li = el('li'); li.append(el('time', 
 // Archive.
 const arch = document.querySelector('#archive-list');
 if (!archived.length) arch.append(el('p', 'taste-lede', 'Nothing archived yet.'));
-for (const a of archived) {
-    const card = el('article', 'taste-card taste-archived'), by = a.replacedBy && bank.find(d => d.id === a.replacedBy);
+// Questions retired together for the same reason share one card.
+const batches = new Map();
+for (const a of archived) batches.set(a.reason, [...(batches.get(a.reason) ?? []), a]);
+for (const batch of batches.values()) {
+    const [a] = batch, card = el('article', 'taste-card taste-archived'), by = a.replacedBy && bank.find(d => d.id === a.replacedBy);
     card.id = `archived-${a.drill.id}`;
     const head = el('div', 'taste-card-head'); head.append(el('span', 'taste-badge-muted', 'Archived'), el('time', 'taste-meta', when(a.archived)));
-    card.append(head, el('h3', null, a.drill.q), el('p', null, a.reason));
-    if (by) { const p = el('p', 'taste-meta'); p.append(el('strong', null, 'Replaced by: '), document.createTextNode(`“${by.q}”`)); card.append(p); }
+    card.append(head, el('h3', null, batch.length > 1 ? `${a.drill.q} (${plural(batch.length, 'question')})` : a.drill.q), el('p', null, a.reason));
+    if (by) { const p = el('p', 'taste-meta'), link = el('a', null, by.q); link.href = `./?q=${by.id}`; p.append(el('strong', null, 'Replaced by: '), link); card.append(p); }
     card.append(el('p', 'taste-meta', `Choices were ${a.drill.choices.map(c => c.label).join(', ')}.`));
-    arch.append(card);
+    const full = el('details', 'taste-card-list'), ul = el('ul'); full.append(el('summary', null, 'See what was retired'), ul);
+    for (const { drill } of batch) ul.append(el('li', null, `${drill.scenes.map(s => `${s.title}: ${s.lines.join(' ')}`).join(' / ')} (${drill.takeaway})`));
+    card.append(full); arch.append(card);
 }

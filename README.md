@@ -1,10 +1,10 @@
 # Taste
 
-Practise noticing errors, comparing alternatives, and making decisions you can explain. Each question shows one to four original scenario images. Answers with a defined criterion get immediate feedback. Judgment questions offer a trade-off without scoring the learner's opinion or their written explanation.
+Practise noticing errors, comparing alternatives, and making decisions you can explain. Each question shows one to four original scenario images. Answers with a defined criterion get immediate feedback. Judgment questions also mark a strongest answer and say what would change the call. Written reasons are never scored.
 
 Questions are grouped into eight lasting topics that follow how software is made (see `taxonomy.js`): product and priorities, interface and accessibility, code and architecture, testing and operations, data and experiments, AI systems and evals, security and privacy, and writing and collaboration. Scenarios come from many settings, such as health, finance, logistics, agriculture, education, public services and field work with customers. Most new questions are drawn scenes: UI mockups, charts, diffs, traces and agent sessions. Learners can practise all topics or pick one.
 
-Each question has a level: 1 notice a detail, 2 compare alternatives, 3 judge a system or process. After the starter sequence, the first pass goes level by level with topics mixed; later passes rotate the bank, and missed items can come back. This is repeatable practice, not an unlimited supply of unique questions. No account or back end is required. Progress is stored in the browser; written reasons are not retained or sent.
+Each question has a level: 1 notice a detail, 2 compare alternatives, 3 judge a system or process. After a varied opening, the first pass goes level by level with topics mixed. Unseen questions always come first, then the ones seen least and longest ago, and missed items come back a few rounds later. `./?q=<id>` links straight to one question. This is repeatable practice, not an unlimited supply of unique questions. No account or back end is required. Which questions were seen and missed is stored in the browser and summed up under “Your practice”; written reasons are not retained or sent.
 
 ## Try it locally
 
@@ -23,9 +23,11 @@ The field moves quickly, so the bank is maintained rather than finished. The rul
 
 ## Add a question
 
-Add a drill in `visual-drills.js` (or `drills.js` for text-only ones), and its entry in `curation.js`, with a stable unique `id`, its topic in `taxonomy.js`, a `level`, a skill label, one to four scenes, one question, and feedback for every choice. Every question has a zero-based `correct` index for its strongest answer. Judgment questions also get a `why` prompt and a `shifts` line saying what would change the call. End with one useful takeaway, and make sure the justification would hold up if someone checked it.
+Add a drill in `visual-drills.js` (or `judgment-drills.js` when the tempting option is the weaker one, or `drills.js` for text-only ones), and its entry in `curation.js`, with a stable unique `id`, its topic in `taxonomy.js`, a `level`, a skill label, one to four scenes, one question, and feedback for every choice. Every question has a zero-based `correct` index for its strongest answer. Judgment questions also get a `why` prompt and a `shifts` line saying what would change the call. End with one useful takeaway, and make sure the justification would hold up if someone checked it.
 
-A scene is either short text lines (`scene` or `code`) or a drawing made with the helpers in `visuals.js` (`art`, plus `bars`, `plot`, `pie`, `diff`, `btn`, `panel`, `bubble` and others). Every drawing needs `alt` text that describes what matters, because screen readers read it instead of the picture. Scenes titled `A · …`, `B · …` with one choice each may be shown in a different order on later passes, so their feedback must not mention letters.
+A scene is either short text lines (`scene` or `code`) or a drawing made with the helpers in `visuals.js` (`art`, plus `bars`, `plot`, `pie`, `diff`, `btn`, `panel`, `bubble` and others). Every drawing needs `alt` text that describes what matters, because screen readers read it instead of the picture. Answers are shuffled every time a question is shown, so feedback must not mention letters or positions. Yes/No and numbered steps keep their order; add `fixed: true` when the choices follow the order of the picture.
+
+Don't let the form give the answer away. Make every option one a sensible person might pick, keep the labels about the same length, and make sure the more elaborate option is sometimes the weaker one. The check fails if the strongest answer favours a position or usually has the longest label.
 
 Run `node tools/check.mjs` before committing. It checks the structure, flags text likely to run off a drawing, and confirms each topic's rotation visits every drill. Then look at the new question at 320px wide.
 

@@ -17,13 +17,13 @@ export const topics = [
 ];
 
 const by = {
-    framing: 'cut-settings fix-first observe-first outcome-metric second-request',
-    design: 'contrast one-primary align error-message touch-target headline empty-state destructive loading search-fallback colour-only alarm-fatigue eta-range alt-text scan-clean',
-    code: 'refund queue phone round time boolean-trap shared-platform float-money',
-    ops: 'one-button log-line p99 rollout flaky n-plus-one expand-contract',
-    data: 'pretty-worse hidden-tradeoff axis-zero sensor-gap pie-rank small-gap',
-    ai: 'comment-author repeating-fix first-run bad-loop empty-test-run citation deleted-test happy-path position-bias scope-creep rubric error-analysis first-failure tutor task-or-outcome',
-    trust: 'approval leaked-secret demo-data log-pii least-access',
-    comms: 'separate receive definitely necessary calendar accommodate occasion privilege maintenance tomorrow rhythm beginning parallel specific-request field-report',
+    framing: 'cut-settings fix-first observe-first outcome-metric second-request say-or-pay',
+    design: 'contrast one-primary align error-message touch-target headline empty-state destructive loading search-fallback colour-only alarm-fatigue eta-range alt-text scan-clean proximity dense-table',
+    code: 'refund queue phone round time boolean-trap shared-platform float-money wrong-abstraction same-key',
+    ops: 'one-button log-line p99 rollout flaky n-plus-one expand-contract restore-test wake-someone',
+    data: 'pretty-worse hidden-tradeoff axis-zero sensor-gap pie-rank small-gap simpson sample-mismatch feature-retention felt-faster',
+    ai: 'comment-author repeating-fix first-run bad-loop empty-test-run citation deleted-test happy-path position-bias scope-creep rubric error-analysis first-failure tutor task-or-outcome long-answer done-or-said',
+    trust: 'approval leaked-secret demo-data log-pii least-access mail-agent package-name',
+    comms: 'separate definitely specific-request field-report cut-sentence release-note bottom-line postmortem review-comment',
 };
 export const topicOf = Object.fromEntries(Object.entries(by).flatMap(([k, ids]) => ids.split(' ').map(id => [id, k])));
